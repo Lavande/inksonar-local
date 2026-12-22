@@ -4,6 +4,7 @@
 
 **Offline, zero-upload AI writing detector CLI for PDF, Word (`.docx`), Markdown, and plain text.**
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25519163.svg)](https://doi.org/10.5281/zenodo.25519163)
 [![License: MIT](https://img.shields.io/badge/License-MIT-059669?style=for-the-badge)](./LICENSE)
 [![HuggingFace Model](https://img.shields.io/badge/Model-InkSonar%2Finksonar--mmbert--small-F59E0B?style=for-the-badge)](https://huggingface.co/InkSonar/inksonar-mmbert-small)
 [![Browser Zero-Upload App](https://img.shields.io/badge/Browser_App-inksonar.com-0F766E?style=for-the-badge)](https://inksonar.com/private-ai-detector/)
