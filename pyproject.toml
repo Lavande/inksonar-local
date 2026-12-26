@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inksonar-local"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline, zero-upload local AI writing detector CLI for PDF, Word (.docx), Markdown, and text files using MIT open-weight InkSonar mmBERT-small INT8 ONNX."
 readme = "README.md"
 license = { text = "MIT" }

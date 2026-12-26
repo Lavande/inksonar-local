@@ -16,7 +16,7 @@ import onnxruntime as ort
 from huggingface_hub import snapshot_download
 from tokenizers import Tokenizer
 
-from .extract import WatermarkReport, compute_doc_sha256, scan_watermarks
+from .extract import WatermarkReport, compute_doc_sha256, normalize_for_detection, scan_watermarks
 
 DEFAULT_REPO_ID = "InkSonar/inksonar-mmbert-small"
 MAX_CHUNK_TOKENS = 2048
@@ -331,10 +331,12 @@ class LocalAIDetector:
         sensitivity: Literal["standard", "lenient", "strict"] = "standard",
         genre: Literal["general", "academic", "business", "creative"] = "general",
         source: str | None = None,
+        normalize_surface_attacks: bool = True,
     ) -> DetectionResult:
         t0 = time.perf_counter()
         wm: WatermarkReport = scan_watermarks(text)
-        cleaned = text.strip()
+        raw_stripped = text.strip()
+        cleaned = normalize_for_detection(raw_stripped).strip() if normalize_surface_attacks else raw_stripped
         if not cleaned:
             raise ValueError("Input text is empty.")
 

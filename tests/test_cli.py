@@ -4,7 +4,13 @@ from pathlib import Path
 from docx import Document
 
 from inksonar_local.detector import calibrate_score, classify_band, detect_language
-from inksonar_local.extract import clean_watermarks, extract_text, scan_watermarks
+from inksonar_local.extract import (
+    clean_watermarks,
+    extract_text,
+    normalize_for_detection,
+    restore_latin_homoglyphs,
+    scan_watermarks,
+)
 
 
 def test_watermark_scan_and_clean():
@@ -13,6 +19,32 @@ def test_watermark_scan_and_clean():
     assert report.total_count == 3
     assert report.counts_by_codepoint == {"U+200B": 1, "U+202F": 1, "U+FEFF": 1}
     assert clean_watermarks(raw) == "Hello world at 10:30 AM."
+
+
+def test_surface_attack_normalization_and_multilingual_safety():
+    # Zero-width injection + Cyrillic/Greek homoglyphs + fullwidth characters (RAID-style attack)
+    attacked = "Тhе\u200b quісk\u200d brоwn fох jumps оvеr thе lаzy dоg at 10:30\u202fＡＭ.\u00ad"
+    assert normalize_for_detection(attacked) == "The quick brown fox jumps over the lazy dog at 10:30 AM."
+
+    # Genuine Russian prose with an English brand name must stay untouched
+    russian = "Я использую ChatGPT для проверки научных статей на русском языке."
+    restored_ru, count_ru = restore_latin_homoglyphs(russian)
+    assert restored_ru == russian
+    assert count_ru == 0
+
+    # Genuine Greek prose must stay untouched
+    greek = "Η τεχνητή νοημοσύνη αλλάζει τον τρόπο γραφής."
+    restored_el, count_el = restore_latin_homoglyphs(greek)
+    assert restored_el == greek
+    assert count_el == 0
+
+    # Spanish, Portuguese, and Chinese text must stay untouched
+    es = "Según el análisis, las organizaciones deben proteger sus datos."
+    pt = "Você não precisa enviar documentos confidenciais para servidores."
+    zh = "这是一段用于测试中文文本不被误改写的自然段落。"
+    assert normalize_for_detection(es) == es
+    assert normalize_for_detection(pt) == pt
+    assert normalize_for_detection(zh) == zh
 
 
 def test_language_detection():
